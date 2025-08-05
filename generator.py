@@ -1,6 +1,22 @@
-from faker import Facker
+import random
+import string
 
-fake = Faker()
+class Generator:
+    @staticmethod
+    def login_generate(length):
+        letters = string.ascii_lowercase
+        random_login = ''.join(random.choice(letters) for i in range(length))
+        return random_login
 
-    def login_fake():
-        
+    @staticmethod
+    def password_generate(length):
+        letters = string.ascii_lowercase
+        random_password = ''.join(random.choice(letters) for i in range(length))
+        return random_password
+
+    @staticmethod
+    def name_generate(length):
+        letters = string.ascii_lowercase
+        random_name = ''.join(random.choice(letters) for i in range(length))
+        return random_name
+
