@@ -14,66 +14,64 @@ class TestCourierLogin:
     @allure.title('Тест авторизации курьера')
     @allure.description('При заполнении всех обязательных полей валидными данными происходит авторизация курьера')
     def test_courier_login_positive_flow(self, courier_authorization):
-        response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_LOGIN_HANDLE}", json=courier_authorization)
-        courier_id = response.json()["id"]
-        assert response.status_code == 200 and courier_id != ""
+        with allure.step('Отправка данных для авторизации курьера'):
+            response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_LOGIN_HANDLE}", json=courier_authorization)
+        with allure.step('Получаем id авторизованного курьера'):
+            courier_id = response.json()["id"]
+        with allure.step('Проверяем статус ответа и что id авторизованного курьера отображается (не пустой)'):
+            assert response.status_code == 200 and courier_id != ""
 
     # если авторизоваться под несуществующим пользователем, запрос возвращает ошибку;
     @allure.title('Авторизация несуществующего пользователя')
     @allure.description('При попытке авторизации несуществующего пользователя выходит ошибка')
     def test_courier_login_authorization_unexist_error(self):
-        login_data = {"login": Generator.login_generate(10), "password": Generator.password_generate(10)}#        response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_LOGIN_HANDLE}", json=login_data)
-        response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_LOGIN_HANDLE}", json=login_data)
-        assert response.status_code == 404 and response.json() == Responses.COURIER_UNEXIST
-
-    #система вернёт ошибку, если неправильно указать логин или пароль;
-    #если какого-то поля нет, запрос возвращает ошибку;
-#    @pytest.mark.parametrize('w_data', WrongField.w_field, courier_authorization())
-
-
-
-
-
+        with allure.step('Создание данных несуществующего пользователя для авторизации'):
+            login_data = {"login": Generator.login_generate(10), "password": Generator.password_generate(10)}#        # response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_LOGIN_HANDLE}", json=login_data)
+        with allure.step('Отправление данных несуществующего пользователя'):
+            response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_LOGIN_HANDLE}", json=login_data)
+        with allure.step('Проверка статуса и текста ответа'):
+            assert response.status_code == 404 and response.json() == Responses.COURIER_UNEXIST
 
     @allure.title('Авторизация с пустым паролем')
     @allure.description('При попытке авторизации с пустым паролем выходит ошибка')
     #пустой пароль
     def test_courier_login_empty_password(self, courier_creation):
-        ddd = {'login' : courier_creation["login"], 'password': ""}
-        response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_CREATION_HANDLE}", json=ddd)
-        assert response.status_code == 400 and response.json()==Responses.COURIER_EMPTY_FIELD
+        with allure.step('Создание данных для авторизации с пустым паролем'):
+            ddd = {'login' : courier_creation["login"], 'password': ""}
+        with allure.step('Отправка запроса на авторизацию с пустым паролем'):
+            response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_CREATION_HANDLE}", json=ddd)
+        with allure.step('Проверка статуса и текста ответа'):
+            assert response.status_code == 400 and response.json()==Responses.COURIER_EMPTY_FIELD
 
     @allure.title('Авторизация с пустым логином')
     @allure.description('При попытке авторизации с пустым логином выходит ошибка')
     #пустой логин
     def test_courier_login_empty_login(self, courier_creation):
-        ddd = {'login': "", 'password': courier_creation["password"]}
-        response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_CREATION_HANDLE}", json=ddd)
-        assert response.status_code == 400 and response.json()==Responses.COURIER_EMPTY_FIELD
+        with allure.step('Создание данных для авторизации с пустым логином'):
+            ddd = {'login': "", 'password': courier_creation["password"]}
+        with allure.step('Отправка данных для авторизации с пустым логином'):
+            response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_CREATION_HANDLE}", json=ddd)
+        with allure.step('Проверка статуса и текста ответа'):
+            assert response.status_code == 400 and response.json()==Responses.COURIER_EMPTY_FIELD
 
-    #неверный пароль
-    #def test_courier_login_wrong_password(self, courier_creation):
-     #   ddd = {'login': courier_creation["login"], 'password': Generator.password_generate(9)}
-      #  response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_CREATION_HANDLE}", json=ddd)
-       # assert response.status_code == 404 and response.json() == Responses.COURIER_UNEXIST
+    @allure.title('Авторизация с неверным паролем')
+    @allure.description('При попытке авторизации с неверным паролем выходит ошибка')
+    def test_courier_login_wrong_password(self, courier_creation):
+        with allure.step('Создание данных для авторизации с неправильным паролем'):
+            ddd = {'login': courier_creation["login"], 'password': Generator.password_generate(9)}
+        with allure.step('Отправка данных для авторизации с неправильным паролем'):
+            response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_CREATION_HANDLE}", json=ddd)
+        with allure.step('Проверка статуса и текста ответа'):
+            assert response.status_code == 404 and response.json() == Responses.COURIER_UNEXIST
 
     #неверный логин
-    #def test_courier_login_wrong_login(self, courier_creation):
-     #   ddd = {'login': Generator.login_generate(9), 'password': courier_creation["password"]}
-      #  response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_CREATION_HANDLE}", json=ddd)
-       # assert response.status_code == 404 and response.json() == Responses.COURIER_UNEXIST
-
-        #response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_CREATION_HANDLE}", data=courier_creation)
-#        ddd = {'login': courier_creation["login"], 'password': "", 'firstName': courier_creation["firstName"] }
- #       response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_LOGIN_HANDLE}", data=ddd)
-        #login_ddd = {'login': courier_authorization[2], 'password': ""}
-        #response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_LOGIN_HANDLE}", json=w_data)
-  #      print(response)
-   #     assert response.status_code == 400 and response.json()==Responses.COURIER_EMPTY_FIELD
-
-    #@pytest.mark.parametrize('e_data', WrongField.e_field)
-#    def test_courier_login_empty_wrong_fields(self, e_data):
-#        response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_LOGIN_HANDLE}", json=e_data)
-#        assert response.status_code == 400 and response.json() == Responses.COURIER_EMPTY_FIELD
-
+    @allure.title('Авторизация с неверным логином')
+    @allure.description('При попытке авторизации с неверным логином выходит ошибка')
+    def test_courier_login_wrong_login(self, courier_creation):
+        with allure.step('Создание данных для авторизации с неправильным логином'):
+            ddd = {'login': Generator.login_generate(9), 'password': courier_creation["password"]}
+        with allure.step('Отправка данных для авторизации с неправильным логином'):
+            response = requests.post(f"{Urls.MAIN_URL}{Urls.COURIER_CREATION_HANDLE}", json=ddd)
+        with allure.step('Проверка статуса и текста ответа'):
+            assert response.status_code == 404 and response.json() == Responses.COURIER_UNEXIST
 

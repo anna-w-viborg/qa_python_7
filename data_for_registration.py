@@ -32,13 +32,3 @@ class DataForOrder:
 
 
 
-
-#class WrongField:
-    #e_field = [
-     #   {'login' : courier_creation["login"], 'password': ""},
-      #  {'login' : "", 'password': courier_creation["password"]}
-    #]
-    #w_field = [
-    #{'login': Generator.login_generate(9), 'password': courier_creation["password"]},
-    #{'login': courier_creation["login"], 'password': Generator.password_generate(9)}
-    #]
